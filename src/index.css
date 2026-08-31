@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Orbitron", "Impact", system-ui, sans-serif;
+  --font-body: "Rajdhani", "Trebuchet MS", system-ui, sans-serif;
+  --color-neon-cyan: #22e0ff;
+  --color-neon-pink: #ff2e88;
+  --color-neon-gold: #ffd23f;
+  --color-neon-violet: #8b5cf6;
+  --color-ink: #07041a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #07041a;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-body);
+  color: #e9e6ff;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.game-atmosphere {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+.atmosphere-aurora,
+.atmosphere-aurora::before,
+.atmosphere-aurora::after { position: absolute; inset: -20%; content: ""; }
+.atmosphere-aurora {
+  background: radial-gradient(ellipse at 16% 24%, rgba(34,224,255,.16), transparent 33%), radial-gradient(ellipse at 86% 18%, rgba(255,46,136,.14), transparent 31%), radial-gradient(ellipse at 52% 108%, rgba(139,92,246,.2), transparent 43%);
+  filter: blur(18px) saturate(1.25);
+  animation: auroraDrift 14s ease-in-out infinite alternate;
+}
+.atmosphere-aurora::before { background: radial-gradient(ellipse at 50% 45%, transparent 28%, rgba(21,7,51,.22) 72%); animation: auroraPulse 5s ease-in-out infinite; }
+.atmosphere-aurora::after { background: linear-gradient(115deg, transparent 0 42%, rgba(125,249,255,.06) 49%, transparent 56%); transform: translateX(-55%); animation: lightSweep 9s ease-in-out infinite; }
+.atmosphere-scanlines { position: absolute; inset: 0; opacity: .13; background: repeating-linear-gradient(180deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px); animation: scanDrift 8s linear infinite; }
+.atmosphere-noise { position: absolute; inset: -50%; opacity: .045; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E"); animation: noiseShift .22s steps(2) infinite; }
+.atmosphere-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 48%, rgba(2,1,12,.34) 100%); }
+@keyframes auroraDrift { from { transform: translate3d(-2%,-1%,0) scale(1); } to { transform: translate3d(2%,1%,0) scale(1.06); } }
+@keyframes auroraPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes lightSweep { 0%,35% { transform: translateX(-55%); opacity: 0; } 55% { opacity: 1; } 75%,100% { transform: translateX(55%); opacity: 0; } }
+@keyframes scanDrift { from { transform: translateY(0); } to { transform: translateY(12px); } }
+@keyframes noiseShift { 0% { transform: translate(0,0); } 25% { transform: translate(2%,-1%); } 50% { transform: translate(-1%,2%); } 75% { transform: translate(1%,1%); } 100% { transform: translate(-2%,-1%); } }
+@media (prefers-reduced-motion: reduce) { .atmosphere-aurora, .atmosphere-aurora::before, .atmosphere-aurora::after, .atmosphere-scanlines, .atmosphere-noise { animation: none; } }
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- neon helpers ---------- */
+.neon-text {
+  text-shadow:
+    0 0 6px rgba(34, 224, 255, 0.9),
+    0 0 22px rgba(139, 92, 246, 0.65),
+    0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.neon-text-pink {
+  text-shadow:
+    0 0 8px rgba(255, 46, 136, 0.9),
+    0 0 26px rgba(255, 46, 136, 0.5);
+}
+
+.panel {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(160deg, rgba(30, 16, 66, 0.88), rgba(9, 6, 30, 0.92));
+  border: 1px solid rgba(139, 92, 246, 0.52);
+  box-shadow:
+    0 0 0 1px rgba(34, 224, 255, 0.08) inset,
+    0 24px 60px -18px rgba(0, 0, 0, 0.9),
+    0 0 42px -12px rgba(139, 92, 246, 0.55);
+  backdrop-filter: blur(6px);
+}
+.panel::before, .panel::after { position: absolute; width: 28px; height: 28px; content: ""; pointer-events: none; z-index: -1; }
+.panel::before { top: -1px; left: -1px; border-top: 2px solid #22e0ff; border-left: 2px solid #22e0ff; filter: drop-shadow(0 0 5px #22e0ff); }
+.panel::after { right: -1px; bottom: -1px; border-right: 2px solid #ff2e88; border-bottom: 2px solid #ff2e88; filter: drop-shadow(0 0 5px #ff2e88); }
+
+.btn-neon {
+  position: relative;
+  border: 1px solid rgba(34, 224, 255, 0.6);
+  background: linear-gradient(180deg, rgba(34, 224, 255, 0.22), rgba(139, 92, 246, 0.22));
+  box-shadow:
+    0 0 18px -4px rgba(34, 224, 255, 0.75),
+    0 6px 20px -8px rgba(0, 0, 0, 0.8);
+  transition:
+    transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+.btn-neon:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.15);
+  box-shadow:
+    0 0 30px -2px rgba(34, 224, 255, 0.9),
+    0 10px 26px -10px rgba(0, 0, 0, 0.9);
+}
+.btn-neon:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* ---------- animations ---------- */
+@keyframes floatUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-in {
+  animation: floatUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.anim-pop {
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.anim-pulse-soft {
+  animation: shimmer 1.9s ease-in-out infinite;
+}
+
+@keyframes scanline {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+.anim-scan {
+  animation: scanline 6s linear infinite;
+}
+
+@keyframes gridSlide {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 60px;
+  }
+}
+.retro-grid {
+  background-image:
+    linear-gradient(rgba(34, 224, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 46, 136, 0.12) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridSlide 2.4s linear infinite;
+}
+
+.score-pop {
+  animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.5);
+  border-radius: 99px;
+}
